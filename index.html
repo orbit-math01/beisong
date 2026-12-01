@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b3261e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="背诵">
+<meta name="application-name" content="背诵">
+<title>背诵 · 习思想概论</title>
+<style>
+:root{
+  --bg:#f6f5f3; --card:#fff; --ink:#1b1b1f; --sub:#6b6b75; --line:#e3e0da;
+  --acc:#b3261e; --accbg:#fdecea; --ok:#2e7d32; --okbg:#e8f5e9;
+  --warn:#ef6c00; --warnbg:#fff3e0; --bkbg:#ecebe6;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#121214; --card:#1c1c1f; --ink:#ececf1; --sub:#9a9aa5; --line:#2c2c32;
+    --acc:#ff6b5e; --accbg:#3a1d1a; --ok:#81c784; --okbg:#1e2f20;
+    --warn:#ffb74d; --warnbg:#2f2618; --bkbg:#2a2a30; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  font-size:16px; line-height:1.6; -webkit-text-size-adjust:100%;
+  overscroll-behavior:none; touch-action:manipulation;
+}
+.screen{max-width:760px;margin:0 auto;padding:0 16px}
+.hidden{display:none!important}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:none;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border-radius:12px;
+  background:var(--card);border:1px solid var(--line);font-weight:600}
+.btn.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn:active{transform:scale(.98)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+
+/* ================= 首页 ================= */
+#home{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+.top{padding:calc(22px + env(safe-area-inset-top)) 0 6px}
+.top h1{font-size:19px;margin:0 0 4px;letter-spacing:.2px}
+.top .sub{font-size:13px;color:var(--sub)}
+.ring-wrap{display:flex;gap:16px;align-items:center;margin-top:4px}
+.days{font-size:44px;font-weight:800;line-height:1;color:var(--acc)}
+.days small{font-size:13px;font-weight:600;color:var(--sub);margin-left:4px}
+.meta{font-size:13px;color:var(--sub);line-height:1.7}
+.bar{height:8px;border-radius:99px;background:var(--bkbg);overflow:hidden;margin-top:10px}
+.bar > i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
+.today{margin-top:14px}
+.row{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--sub);margin:6px 0}
+.row b{font-size:17px;color:var(--ink)}
+.start{width:100%;margin-top:14px;padding:16px;font-size:17px}
+.chap-list{margin-top:18px}
+.chap-list h2{font-size:13px;color:var(--sub);font-weight:600;margin:0 0 8px;letter-spacing:.5px}
+.chap{display:flex;align-items:center;gap:12px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.chap .t{flex:1;min-width:0}
+.chap .t b{display:block;font-size:15px}
+.chap .t span{font-size:12px;color:var(--sub)}
+.chap .mini{width:56px;height:6px;border-radius:99px;background:var(--bkbg);overflow:hidden;flex:none}
+.chap .mini i{display:block;height:100%;background:var(--ok)}
+.chap .pct{font-size:12px;color:var(--sub);width:38px;text-align:right;flex:none}
+.foot{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
+.foot .btn{flex:1;font-size:14px;padding:11px}
+.settings{margin-top:14px;display:none}
+.settings.open{display:block}
+.field{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.field:last-child{border:none}
+.field label{font-size:14px}
+.field input,.field select{font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;
+  background:var(--bg);color:var(--ink);width:160px;text-align:right}
+.stages{margin-top:14px;display:flex;gap:8px}
+.stages div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stages b{display:block;font-size:18px}
+.stages span{font-size:11px;color:var(--sub)}
+
+/* ================= 学习页 ================= */
+#study{height:100dvh;display:flex;flex-direction:column;padding:0;max-width:760px;margin:0 auto}
+.hdr{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top))}
+.hdr .prog{flex:1;height:5px;border-radius:99px;background:var(--bkbg);overflow:hidden}
+.hdr .prog i{display:block;height:100%;background:var(--acc);transition:width .25s}
+.hdr .cnt{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+.iconbtn{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:20px;color:var(--sub)}
+.qhead{padding:6px 18px 12px;border-bottom:1px solid var(--line)}
+.qmeta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--sub);margin-bottom:7px;flex-wrap:wrap}
+.badge{padding:1px 8px;border-radius:99px;font-size:11px;font-weight:700;background:var(--accbg);color:var(--acc)}
+.badge.t2{background:var(--okbg);color:var(--ok)}
+.badge.t3{background:var(--warnbg);color:var(--warn)}
+.stage{font-weight:700;color:var(--acc);letter-spacing:.5px}
+.stem{font-size:18px;font-weight:700;line-height:1.5;margin:0}
+
+.body{flex:1;overflow-y:auto;padding:18px;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
+
+/* 词关：句子在，关键词挖空 */
+.sent{font-size:19px;line-height:2.1;letter-spacing:.2px;padding:14px 2px;flex:none;border-radius:10px}
+.sent + .sent{margin-top:6px}
+.sent .bk{display:inline-block;height:1.05em;vertical-align:-.14em;margin:0 .08em;background:var(--bkbg);border-radius:5px}
+.sent.open{background:var(--card);border:1px solid var(--line);padding-left:12px;padding-right:12px}
+.sent .kw{font-style:normal;color:var(--acc);font-weight:700;background:var(--accbg);border-radius:5px;padding:0 3px;margin:0 1px}
+.sent:first-child{margin-top:0}
+.sent:last-child{margin-bottom:24px}
+
+/* 句关：只有一个灰条，点开是哪一句 */
+.sent.slot{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  border:1px dashed var(--line);border-radius:12px;padding:18px 16px;color:var(--sub);font-size:14px}
+.sent.slot .n{font-weight:700;color:var(--ink);font-size:17px;letter-spacing:.5px}
+
+/* 段关：空白 → 点开整段 */
+.parabox{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;
+  border:2px dashed var(--line);border-radius:18px;padding:28px 18px;text-align:center;min-height:220px}
+.parabox .tip{font-size:16px;color:var(--sub)}
+.parabox .tip b{display:block;font-size:20px;color:var(--acc);margin-bottom:6px}
+.parabox.done{border-style:solid;border-color:var(--line);background:var(--card);align-items:stretch;text-align:left;justify-content:flex-start;padding:18px}
+.para{font-size:19px;line-height:2;letter-spacing:.2px}
+.para .kw{color:var(--acc);font-weight:700}
+
+.hintline{font-size:12px;color:var(--sub);text-align:center;padding:8px 16px 2px;min-height:20px}
+.controls{display:flex;gap:10px;padding:8px 14px}
+.controls .btn{flex:1;padding:11px;font-size:14px}
+.grade{display:flex;gap:10px;padding:8px 14px calc(12px + env(safe-area-inset-bottom))}
+.grade button{flex:1;padding:14px 6px;border-radius:14px;font-size:15px;font-weight:700;
+  border:1px solid var(--line);background:var(--card);line-height:1.25}
+.grade button small{display:block;font-size:10px;font-weight:600;opacity:.75;margin-top:2px}
+.grade button[data-g="0"]{color:var(--acc);border-color:var(--accbg)}
+.grade button[data-g="1"]{color:var(--warn)}
+.grade button[data-g="2"]{color:var(--ok);background:var(--okbg);border-color:var(--ok)}
+.grade button:active{transform:scale(.97)}
+
+/* ================= 完成页 ================= */
+#done{display:flex;flex-direction:column;justify-content:center;min-height:100dvh;text-align:center}
+#done .big{font-size:52px;margin-bottom:6px;color:var(--ok)}
+#done h2{font-size:20px;margin:0 0 6px}
+#done p{color:var(--sub);font-size:14px;margin:4px 0 0}
+#done .stat{display:flex;gap:10px;margin:24px 0}
+#done .stat div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+#done .stat b{display:block;font-size:20px}
+#done .stat span{font-size:12px;color:var(--sub)}
+</style>
+</head>
+<body>
+
+<section id="home" class="screen"></section>
+
+<section id="study" class="hidden">
+  <div class="hdr">
+    <button class="iconbtn" id="btnBack">‹</button>
+    <div class="prog"><i id="hdrBar" style="width:0%"></i></div>
+    <div class="cnt" id="hdrCnt">0/0</div>
+  </div>
+  <div class="qhead">
+    <div class="qmeta">
+      <span id="qChap">—</span>
+      <span class="badge" id="qType">简答</span>
+      <span id="qNo"></span>
+      <span class="stage" id="qStage">① 词关</span>
+    </div>
+    <h1 class="stem" id="qStem">—</h1>
+  </div>
+  <div class="body" id="body"></div>
+  <div class="hintline" id="hint"></div>
+  <div class="controls">
+    <button class="btn" id="btnPrev">上一题</button>
+    <button class="btn" id="btnNext">下一题</button>
+  </div>
+  <div class="grade">
+    <button data-g="0">不会<small>退回上一关</small></button>
+    <button data-g="1">模糊<small>留在本关</small></button>
+    <button data-g="2">会<small id="gNext">进下一关</small></button>
+  </div>
+</section>
+
+<section id="done" class="hidden screen"></section>
+
+<script src="data.js"></script>
+<script>
+/* ============================================================
+   三关背诵：① 词关（只给关键词） → ② 句关（词→整句） → ③ 段关（题干→整段）
+   内容全部来自 data.js，本文件不含课程内容。
+   ============================================================ */
+
+const LS_KEY = 'xsx_beisong_v3';
+const STAGE = { 1: '词关', 2: '句关', 3: '段关' };
+const STAGE_ICON = { 1: '①', 2: '②', 3: '③' };
+const NEXT_DAYS = { 1: 2, 2: 3, 3: 7 };   // 每关过了之后隔几天再考
+
+/* ---------- 日期 ---------- */
+const pad = n => String(n).padStart(2, '0');
+const iso = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parse = s => new Date(s + 'T00:00:00');
+function addDays(s, n) { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); }
+function daysBetween(a, b) { return Math.round((parse(b) - parse(a)) / 86400000); }
+
+/* ---------- 状态 ---------- */
+function defState() {
+  return { examDate: addDays(iso(), 25), dailyNew: null, perScreen: 2, stageMode: 'chain', rec: {}, created: iso() };
+}
+let S = (() => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LS_KEY));
+    if (raw && raw.rec) return Object.assign(defState(), raw);
+  } catch (e) {}
+  return defState();
+})();
+const save = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} };
+
+/* 有些浏览器（file:// 打开时）不保存本地数据，检测出来提醒用户 */
+const STORAGE_OK = (() => {
+  try { localStorage.setItem('__probe', '1'); localStorage.removeItem('__probe'); return true; }
+  catch (e) { return false; }
+})();
+
+/* ---------- 题目列表 ---------- */
+let QLIST = null;
+function qlist() {
+  if (QLIST) return QLIST;
+  const out = [];
+  COURSE.chapters.forEach((ch, ci) => {
+    (ch.questions || []).forEach((q, qi) => {
+      out.push({ key: ch.id + '|' + q.id, ch, q, ci, qi, sentences: q.sentences || [] });
+    });
+  });
+  QLIST = out;
+  return out;
+}
+const stageOf = key => (S.rec[key] ? (S.rec[key].st || 1) : 1);
+
+/* ---------- 今日计划 ---------- */
+function plan() {
+  const all = qlist(), t = iso();
+  const due = all.filter(x => S.rec[x.key] && (S.rec[x.key].st || 1) < 4 && S.rec[x.key].due <= t);
+  const fresh = all.filter(x => !S.rec[x.key]);
+  const dl = Math.max(1, daysBetween(t, S.examDate));
+  const auto = Math.ceil(fresh.length / dl);
+  const daily = Math.max(S.dailyNew || auto, 1);
+  const newToday = fresh.slice(0, daily);
+
+  const keys = [];
+  due.forEach(x => keys.push(x.key));
+  newToday.forEach(x => { if (keys.indexOf(x.key) < 0) keys.push(x.key); });
+  const todo = all.filter(x => keys.indexOf(x.key) >= 0);   // 保持书的顺序
+
+  const dist = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  all.forEach(x => { const st = stageOf(x.key); dist[st] = (dist[st] || 0) + 1; });
+  const inTodo = { 1: 0, 2: 0, 3: 0 };
+  todo.forEach(x => { const st = Math.min(stageOf(x.key), 3); inTodo[st]++; });
+  const doneToday = all.filter(x => S.rec[x.key] && S.rec[x.key].last === t).length;
+
+  return { all, t, due, fresh, dl, auto, daily, newToday, todo, dist, inTodo, doneToday };
+}
+
+/* ---------- 首页 ---------- */
+function renderHome() {
+  const p = plan();
+  const total = p.all.length || 1;
+  const pct = Math.round(p.dist[4] / total * 100);
+  const target = p.todo.length;
+  const left = Math.max(0, target - p.doneToday);
+  const repeatable = p.all.filter(x => S.rec[x.key] && S.rec[x.key].last === p.t).length;
+
+  const chaps = COURSE.chapters.map(ch => {
+    const items = p.all.filter(x => x.ch.id === ch.id);
+    const done = items.filter(x => stageOf(x.key) >= 4).length;
+    const p2 = items.length ? Math.round(done / items.length * 100) : 0;
+    return '<div class="chap" data-ch="' + ch.id + '">' +
+      '<div class="t"><b>' + esc(ch.title) + '</b><span>共 ' + items.length + ' 题 · 已背完 ' + done + '</span></div>' +
+      '<div class="mini"><i style="width:' + p2 + '%"></i></div>' +
+      '<div class="pct">' + p2 + '%</div>' +
+    '</div>';
+  }).join('');
+
+  document.getElementById('home').innerHTML =
+    (STORAGE_OK ? '' :
+      '<div class="card" style="margin-top:14px;border-color:var(--acc);background:var(--accbg)">' +
+        '<div style="font-size:13px;color:var(--acc);line-height:1.7">' +
+          '<b>注意：这个浏览器不会保存进度</b><br>' +
+          '关掉页面后「会/模糊/不会」的记录会丢。请用系统自带浏览器打开本文件，' +
+          '或者部署到网上再用（那样进度就存得住）。' +
+        '</div></div>') +
+    '<div class="top">' +
+      '<h1>' + esc(COURSE.title) + '</h1>' +
+      '<div class="sub">' + esc(COURSE.subtitle || '') + '</div>' +
+    '</div>' +
+
+    '<div class="card today">' +
+      '<div class="ring-wrap">' +
+        '<div><div class="days">' + p.dl + '<small>天</small></div></div>' +
+        '<div class="meta" style="flex:1">' +
+          '距考试 <b>' + fmtDate(S.examDate) + '</b><br>' +
+          '全书 ' + p.all.length + ' 题 · 已背完 ' + p.dist[4] + ' 题（' + pct + '%）' +
+          '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div style="margin-top:14px">' +
+        '<div class="row"><span>今天要过</span><b>' + target + ' 题</b></div>' +
+        '<div class="row"><span>已完成</span><b>' + Math.min(p.doneToday, target) + ' / ' + target + '</b></div>' +
+        '<div class="bar"><i style="width:' + (target ? Math.min(100, p.doneToday / target * 100) : 0) + '%"></i></div>' +
+      '</div>' +
+
+      '<div class="stages">' +
+        '<div><b>' + p.inTodo[1] + '</b><span>① 词关</span></div>' +
+        '<div><b>' + p.inTodo[2] + '</b><span>② 句关</span></div>' +
+        '<div><b>' + p.inTodo[3] + '</b><span>③ 段关</span></div>' +
+      '</div>' +
+
+      '<button class="btn primary start" id="btnStart">' +
+        (left ? '开始（剩 ' + left + ' 题）' : '今天已完成 · 再背一遍') +
+      '</button>' +
+      (repeatable
+        ? '<button class="btn" id="btnRepeat" style="width:100%;margin-top:10px;padding:13px;font-size:15px">再刷一遍今天（' + repeatable + ' 题）</button>'
+        : '') +
+      (p.fresh.length && p.dl > 0
+        ? '<div class="meta" style="margin-top:10px;text-align:center">按剩余 ' + p.dl + ' 天均分，每天新进 ' + p.daily + ' 题</div>'
+        : '') +
+    '</div>' +
+
+    '<div class="chap-list">' +
+      '<h2>章节目录（点一章 = 只练这一章）</h2>' + chaps +
+    '</div>' +
+
+    '<div class="foot">' +
+      '<button class="btn" id="btnSet">设置</button>' +
+      '<button class="btn" id="btnExport">导出进度</button>' +
+    '</div>' +
+
+    '<div class="card settings" id="settings">' +
+      '<div class="field"><label>考试日期</label><input type="date" id="inExam" value="' + S.examDate + '"></div>' +
+      '<div class="field"><label>每天新进题数</label><input type="number" id="inDaily" min="1" placeholder="自动" value="' + (S.dailyNew || '') + '"></div>' +
+      '<div class="field"><label>句关一屏几句</label><input type="number" id="inPer" min="1" max="5" value="' + S.perScreen + '"></div>' +
+      '<div class="field"><label>关卡推进</label><select id="inMode">' +
+        '<option value="chain"' + (S.stageMode === 'chain' ? ' selected' : '') + '>连闯：词→句→段一口气</option>' +
+        '<option value="daily"' + (S.stageMode === 'daily' ? ' selected' : '') + '>隔天：一天过一关</option>' +
+      '</select></div>' +
+      '<div class="field"><label style="color:var(--acc)">清空全部进度</label><button class="btn" id="btnReset" style="padding:8px 14px;font-size:13px">清空</button></div>' +
+      '<div class="field"><label>恢复进度（选导出过的 json）</label>' +
+        '<input type="file" id="inImport" accept=".json,application/json" style="display:none">' +
+        '<button class="btn" id="btnImport" style="padding:8px 14px;font-size:13px">选择文件</button>' +
+      '</div>' +
+      '<div class="meta" style="margin-top:8px">换手机、换浏览器、清缓存后，用这个把进度找回来。</div>' +
+    '</div>';
+
+  document.getElementById('btnStart').onclick = () => startSession(null);
+  const rp = document.getElementById('btnRepeat');
+  if (rp) rp.onclick = () => startSession(null, true);
+  document.querySelectorAll('.chap').forEach(el => { el.onclick = () => startSession(el.dataset.ch); });
+  document.getElementById('btnSet').onclick = () => document.getElementById('settings').classList.toggle('open');
+  document.getElementById('inExam').onchange = e => { if (e.target.value) { S.examDate = e.target.value; save(); renderHome(); } };
+  document.getElementById('inDaily').onchange = e => { S.dailyNew = e.target.value ? Math.max(1, +e.target.value) : null; save(); renderHome(); };
+  document.getElementById('inPer').onchange = e => { S.perScreen = Math.min(5, Math.max(1, +e.target.value || 2)); save(); renderHome(); };
+  document.getElementById('inMode').onchange = e => { S.stageMode = e.target.value; save(); renderHome(); };
+  document.getElementById('btnReset').onclick = () => {
+    if (confirm('确定清空全部背诵进度？')) { S.rec = {}; save(); renderHome(); }
+  };
+  document.getElementById('btnExport').onclick = () => {
+    const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'beisong-jindu-' + iso() + '.json';
+    a.click();
+  };
+  document.getElementById('btnImport').onclick = () => document.getElementById('inImport').click();
+  document.getElementById('inImport').onchange = e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      try {
+        const d = JSON.parse(fr.result);
+        if (!d || !d.rec) throw new Error('格式不对');
+        const n = Object.keys(d.rec).length;
+        if (!confirm('导入 ' + n + ' 条记录，会覆盖当前进度，确定？')) return;
+        S = Object.assign(defState(), d);
+        save(); renderHome();
+        alert('已恢复 ' + n + ' 条记录');
+      } catch (err) { alert('文件读不了：' + err.message); }
+    };
+    fr.readAsText(f);
+  };
+}
+
+function fmtDate(s) { const d = parse(s); return (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
+
+/* ---------- 关卡队列 ---------- */
+let SESS = null;
+
+function chunksFor(qo, st) {
+  if (st === 3) return [{ kind: 'para', key: qo.key, qo }];
+  const per = Math.max(1, S.perScreen || 2);
+  const ss = qo.sentences;
+  const groups = [];
+  for (let i = 0; i < ss.length; i += per) groups.push(ss.slice(i, i + per));
+  if (!groups.length) groups.push([]);
+  const kind = st === 1 ? 'word' : 'sent';
+  return groups.map((items, idx) => ({
+    kind, key: qo.key, qo, items, base: idx * per, idx, total: groups.length
+  }));
+}
+
+function startSession(chapterId, repeat) {
+  const p = plan();
+  let todo;
+  if (repeat) {
+    todo = p.all.filter(x => S.rec[x.key] && S.rec[x.key].last === p.t);
+    if (!todo.length) todo = p.todo.slice();
+  } else if (chapterId) {
+    todo = p.all.filter(x => x.ch.id === chapterId);
+  } else {
+    todo = p.todo;
+  }
+  if (!todo.length) { alert('今天还没有可复习的内容，先开始一轮吧。'); return; }
+
+  const queue = [];
+  todo.forEach(qo => { chunksFor(qo, Math.min(stageOf(qo.key), 3)).forEach(c => queue.push(c)); });
+
+  SESS = {
+    queue, pos: 0, rev: new Set(), qg: {}, retry: {},
+    known: 0, fuzzy: 0, bad: 0, finished: 0,
+    repeat: !!repeat, chapter: chapterId || null
+  };
+  show('study');
+  renderChunk();
+}
+
+function show(id) {
+  ['home', 'study', 'done'].forEach(k => document.getElementById(k).classList.toggle('hidden', k !== id));
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 文本工具 ---------- */
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function kwOf(s) { return (s.k || []).filter(Boolean); }
+function splitKw(text, kws) {
+  const ks = (kws || []).filter(Boolean).sort((a, b) => b.length - a.length);
+  if (!ks.length) return [{ t: text, k: false }];
+  const re = new RegExp('(' + ks.map(escRe).join('|') + ')', 'g');
+  const set = new Set(ks);
+  return text.split(re).filter(x => x !== '').map(p => ({ t: p, k: set.has(p) }));
+}
+function sentenceText(s, highlight) {
+  if (!highlight) return s.t;
+  return splitKw(s.t, s.k).map(p => p.k ? '<em class="kw">' + esc(p.t) + '</em>' : esc(p.t)).join('');
+}
+function kwLine(s) {
+  const ks = kwOf(s);
+  if (!ks.length) return '<span class="empty">这句没标关键词 · 点开看原文</span>';
+  return ks.map(k => '<span class="k">' + esc(k) + '</span>').join('<span class="dot">·</span>');
+}
+
+function blankHTML(s) {
+  return splitKw(s.t, s.k).map(p => {
+    if (!p.k) return esc(p.t);
+    const w = Math.max(2.5, Array.from(p.t).length);
+    return '<span class="bk" style="width:' + w + 'em"></span>';
+  }).join('');
+}
+
+/* ---------- 渲染一屏 ---------- */
+function cur() { return SESS && SESS.queue[SESS.pos]; }
+
+function renderChunk() {
+  if (!SESS) return;
+  if (SESS.pos >= SESS.queue.length) return finish();
+  if (SESS.pos < 0) SESS.pos = 0;
+
+  const c = SESS.queue[SESS.pos];
+  const qo = c.qo, q = qo.q;
+  const st = Math.min(stageOf(c.key), 3);   // 已背完(4)的题按段关复述
+
+  document.getElementById('hdrBar').style.width = (SESS.pos / SESS.queue.length * 100) + '%';
+  document.getElementById('hdrCnt').textContent = (SESS.pos + 1) + '/' + SESS.queue.length;
+
+  document.getElementById('qChap').textContent = qo.ch.title;
+  document.getElementById('qNo').textContent = (q.no ? '第 ' + q.no + ' 题' : '') + (SESS.repeat ? ' · 再刷' : '');
+  const badge = document.getElementById('qType');
+  badge.textContent = q.type || '简答';
+  badge.className = 'badge ' + (q.type === '名词解释' ? 't2' : (q.type === '论述' || q.type === '材料分析') ? 't3' : '');
+  document.getElementById('qStage').textContent = STAGE_ICON[st] + ' ' + STAGE[st];
+  document.getElementById('qStem').textContent = q.stem;
+
+  const body = document.getElementById('body');
+  const hint = document.getElementById('hint');
+  SESS.rev = new Set();
+
+  if (c.kind === 'word') {
+    /* 词关：句子在，关键词挖空 */
+    body.innerHTML = c.items.map((s, i) =>
+      '<div class="sent blanked" data-i="' + (c.base + i) + '">' + blankHTML(s) + '</div>'
+    ).join('');
+    hint.textContent = '把空白补成关键词 · 点一句对答案';
+  } else if (c.kind === 'sent') {
+    /* 句关：只给题干，每条灰条点开才是一整句 */
+    body.innerHTML = c.items.map((s, i) =>
+      '<div class="sent slot" data-i="' + (c.base + i) + '"><span class="n">第 ' + (c.base + i + 1) + ' 句</span><span>点一下看这一句</span></div>'
+    ).join('');
+    hint.textContent = '只有题干，一句一句背 · 点开对答案';
+  } else {
+    body.innerHTML = '<div class="parabox" id="parabox">' +
+      '<div class="tip"><b>从题干开始，整段背一遍</b>背完点这里对答案</div></div>';
+    hint.textContent = '这一关没有任何提示，背完再看';
+  }
+
+  const g = document.getElementById('gNext');
+  g.textContent = st === 1 ? '进句关' : st === 2 ? '进段关' : '背完这题';
+}
+
+/* ---------- 交互 ---------- */
+document.getElementById('body').addEventListener('click', e => {
+  if (!SESS) return;
+  const c = cur();
+  if (!c) return;
+
+  /* 词关：点一句，关键词填回去；再点收起 */
+  if (c.kind === 'word') {
+    const el = e.target.closest ? e.target.closest('.sent') : null;
+    if (!el) return;
+    const i = +el.dataset.i;
+    const s = c.qo.sentences[i];
+    if (!s) return;
+    const on = !SESS.rev.has(i);
+    if (on) SESS.rev.add(i); else SESS.rev.delete(i);
+    el.innerHTML = on ? sentenceText(s, true) : blankHTML(s);
+    el.classList.toggle('open', on);
+    el.classList.toggle('blanked', !on);
+    return;
+  }
+
+  /* 句关：点灰条，露出一整句 */
+  if (c.kind === 'sent') {
+    const el = e.target.closest ? e.target.closest('.sent') : null;
+    if (!el) return;
+    const i = +el.dataset.i;
+    const s = c.qo.sentences[i];
+    if (!s) return;
+    const on = !SESS.rev.has(i);
+    if (on) SESS.rev.add(i); else SESS.rev.delete(i);
+    el.innerHTML = on ? sentenceText(s, true) : '<span class="n">第 ' + (i + 1) + ' 句</span><span>点一下看这一句</span>';
+    el.classList.toggle('open', on);
+    el.classList.toggle('slot', !on);
+    return;
+  }
+
+  /* 段关：点一下，整段全出来 */
+  if (c.kind === 'para' && e.target.closest && e.target.closest('#parabox')) {
+    const box = document.getElementById('parabox');
+    box.classList.add('done');
+    box.innerHTML = '<div class="para">' +
+      c.qo.sentences.map(s => sentenceText(s, true)).join('') + '</div>';
+  }
+});
+
+/* ---------- 过关 ---------- */
+function applyGrade(key, lvl, repeat) {
+  const t = iso();
+  const r = S.rec[key] || { st: 1 };
+  const curSt = r.st || 1;
+
+  /* 再刷模式：只记录今天练过，不改关卡也不推后到期时间 */
+  if (repeat) {
+    if (lvl === 0) r.st = Math.max(1, curSt - 1);
+    r.last = t;
+    S.rec[key] = r;
+    save();
+    return r.st;
+  }
+
+  if (lvl === 2) {
+    if (curSt >= 3) { r.st = 4; r.due = addDays(t, NEXT_DAYS[3]); }
+    else { r.st = curSt + 1; r.due = S.stageMode === 'chain' ? t : addDays(t, NEXT_DAYS[curSt]); }
+  } else if (lvl === 1) {
+    r.st = curSt; r.due = addDays(t, 1);
+  } else {
+    r.st = Math.max(1, curSt - 1); r.due = addDays(t, 1);
+  }
+  r.last = t;
+  S.rec[key] = r;
+  save();
+  return r.st;
+}
+
+function grade(lvl) {
+  if (!SESS) return;
+  const c = cur();
+  if (!c) return;
+
+  if (lvl === 2) SESS.known++; else if (lvl === 1) SESS.fuzzy++; else SESS.bad++;
+
+  const paged = (c.kind === 'word' || c.kind === 'sent');
+
+  /* 打「模糊 / 不会」：立刻判定，不再折磨剩下的屏，直接回锅 */
+  if (paged && lvl !== 2) {
+    applyGrade(c.key, lvl, SESS.repeat);
+    skipRest(c);
+    requeue(c);
+    next();
+    return;
+  }
+
+  /* 打「会」但这一关还没看完：先翻下一屏，不算过关 */
+  if (paged && c.idx < c.total - 1) { next(); return; }
+
+  const st = applyGrade(c.key, 2, SESS.repeat);
+  if (st <= 3 && S.stageMode === 'chain' && !SESS.repeat) queueChunks(c.qo, st);
+  if (st >= 4) SESS.finished++;
+  next();
+}
+
+/* 判定失败后，把这一关还没翻的屏从队列里撤掉 */
+function skipRest(c) {
+  let i = SESS.pos + 1;
+  while (i < SESS.queue.length && SESS.queue[i].key === c.key && SESS.queue[i].kind === c.kind) {
+    SESS.queue.splice(i, 1);
+  }
+}
+
+/* 把这道题按当前关卡重新塞回队列，隔 2 张卡片再出现 */
+function requeue(c) {
+  const n = SESS.retry[c.key] || 0;
+  if (n >= 2) return;                  // 同一题当天最多回锅两次，防止死循环
+  SESS.retry[c.key] = n + 1;
+  const extra = chunksFor(c.qo, Math.min(stageOf(c.key), 3));
+  const at = Math.min(SESS.pos + 3, SESS.queue.length);
+  SESS.queue.splice(at, 0, ...extra);
+}
+
+function queueChunks(qo, st) {
+  const extra = chunksFor(qo, st);
+  SESS.queue.splice(SESS.pos + 1, 0, ...extra);
+}
+
+function next() { SESS.pos++; renderChunk(); }
+
+/* ---------- 导航 ---------- */
+document.getElementById('btnPrev').onclick = () => { if (SESS && SESS.pos > 0) { SESS.pos--; renderChunk(); } };
+document.getElementById('btnNext').onclick = () => { if (SESS) next(); };
+document.getElementById('btnBack').onclick = () => { SESS = null; renderHome(); show('home'); };
+document.querySelectorAll('.grade button').forEach(b => { b.onclick = () => grade(+b.dataset.g); });
+
+/* ---------- 完成 ---------- */
+function finish() {
+  show('done');
+  const p = plan();
+  document.getElementById('done').innerHTML =
+    '<div class="big">✓</div>' +
+    '<h2>今天的关都过了</h2>' +
+    '<p>距考试 ' + p.dl + ' 天 · 已背完 ' + p.dist[4] + '/' + p.all.length + ' 题</p>' +
+    '<div class="stat">' +
+      '<div><b style="color:var(--ok)">' + SESS.known + '</b><span>会</span></div>' +
+      '<div><b style="color:var(--warn)">' + SESS.fuzzy + '</b><span>模糊</span></div>' +
+      '<div><b style="color:var(--acc)">' + SESS.bad + '</b><span>不会</span></div>' +
+    '</div>' +
+    '<button class="btn primary" style="padding:16px;width:100%" id="btnHome">回首页</button>' +
+    '<button class="btn" style="padding:16px;width:100%;margin-top:10px" id="btnAgain">再刷一遍今天</button>' +
+    '<p style="margin-top:14px">「模糊」「不会」当场已经回锅一次，想再练就点上面那个</p>';
+  document.getElementById('btnHome').onclick = () => { renderHome(); show('home'); };
+  document.getElementById('btnAgain').onclick = () => startSession(null, true);
+}
+
+/* ---------- 启动 ---------- */
+renderHome();
+</script>
+</body>
+</html>
